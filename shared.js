@@ -79,7 +79,7 @@ function zeilen(name) {
 }
 /* Text als Raster. Alle Zeilen haben dieselbe Schriftgröße und werden nie verzerrt.
    Alle Zeilen haben dieselbe Laufweite. gross = Versalhöhe im Verhältnis zur Breite. */
-function raster(lines, cols, rows, gross = .165) {
+function raster(lines, cols, rows, gross = .19) {
   const Q = 8, c = document.createElement('canvas'); c.width = cols * Q; c.height = rows * Q;
   const x = c.getContext('2d', { willReadFrequently: true }), E = 200;
   x.font = '400 200px "Avenir Next","Open Sans","Noto Sans",Roboto,"Helvetica Neue",Arial,sans-serif';
@@ -87,11 +87,11 @@ function raster(lines, cols, rows, gross = .165) {
     const z = Array.from(l), links = x.measureText(z[0]).actualBoundingBoxLeft, vor = z.map((_, i) => x.measureText(z.slice(0, i).join('')).width);
     return { z, links, vor, roh: links + vor[z.length - 1] + x.measureText(z[z.length - 1]).actualBoundingBoxRight, oben: x.measureText(l).actualBoundingBoxAscent };
   });
-  const breit = Math.max(...m.map(k => k.roh + E * .16 * (k.z.length - 1))), kap = x.measureText('H').actualBoundingBoxAscent, zeile = kap * 1.6;
+  const breit = Math.max(...m.map(k => k.roh + E * .1 * (k.z.length - 1))), kap = x.measureText('H').actualBoundingBoxAscent, zeile = kap * 1.6;
   const hoch = kap + zeile * (m.length - 1), f = Math.min(c.width / breit, c.width * gross / kap, c.height * .8 / hoch);
   const y0 = (c.height - hoch * f) / 2 + kap * f;
   m.forEach((k, i) => {
-    const n = k.z.length - 1, luft = E * .16, w = (k.roh + luft * n) * f;
+    const n = k.z.length - 1, luft = E * .1, w = (k.roh + luft * n) * f;
     x.setTransform(f, 0, 0, f, (c.width - w) / 2 + k.links * f, y0 + i * zeile * f);
     k.z.forEach((b, j) => x.fillText(b, k.vor[j] + luft * j, 0));
   });
@@ -109,15 +109,12 @@ const rasterBreite = ls => clamp(Math.max(...ls.map(l => Array.from(l).length)) 
 
 function antwortLink(el) {
   const txt = encodeURIComponent(DE ? 'Deine Karte ist angekommen. ' : 'Your card made it here. ');
-  el.textContent = DE ? CONFIG.absender + ' antworten' : 'Reply to ' + CONFIG.absender;
+  el.textContent = DE ? 'Antworten' : 'Reply';
   const ig = CONFIG.instagram && (P.kanal === 'i' || !CONFIG.whatsapp);
   el.href = ig ? 'https://ig.me/m/' + CONFIG.instagram : 'https://wa.me/' + CONFIG.whatsapp + '?text=' + txt;
   el.rel = 'noopener';
 }
-const schlusssatz = () => P.satz || T(
-  'Von allen Seiten betrachtet: schön, dass es dich gibt.',
-  'Von allen Seiten betrachtet: schön, dass wir uns kennen.',
-  P.sie ? 'Looked at from every angle: I’m glad we know each other.' : 'I checked from every angle. Still very glad you exist.');
+const schlusssatz = () => P.satz || T('Schön, dass es dich gibt.', 'Schön, dass wir uns kennen.', P.sie ? 'I’m glad we know each other.' : 'So glad you exist.');
 
 /* Gemeinsames Layout beider Karten: eine Mittelachse, eine Breite, Abstände im 8er-Raster */
-const breiteVon = (W, H) => Math.min(W - 64, H * .72, 440);
+const breiteVon = (W, H) => Math.min(W - 48, H * .72, 480);

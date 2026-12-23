@@ -7,13 +7,12 @@ button,.btn{font:inherit;color:inherit;border:0;background:none;cursor:pointer;t
 button:focus-visible,.btn:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 #ton{position:absolute;z-index:9;top:calc(env(safe-area-inset-top) + 8px);right:8px;width:44px;height:44px;display:grid;place-items:center;opacity:.7}
 .mitte{position:absolute;z-index:2;left:50%;transform:translateX(-50%);width:var(--b,326px);pointer-events:none}
-.titel{font-size:20px;line-height:28px;font-weight:400;text-wrap:balance;overflow-wrap:anywhere;transition:opacity .25s}
+.titel{font-size:22px;line-height:28px;font-weight:400;text-wrap:balance;overflow-wrap:anywhere;transition:opacity .25s}
 .ende{opacity:0;transition:opacity .6s .15s}.ende.da{opacity:1;pointer-events:auto}
-.ende .satz{font-size:17px;line-height:26px;font-weight:400;text-wrap:balance;overflow-wrap:anywhere}
-.ende .satz::before{content:"";display:block;width:32px;height:1px;margin:0 auto 24px;background:#c9a35a}
-.ende .von{font-size:14px;line-height:24px;font-weight:400;margin-top:12px;color:#c9a35a}
-.reply{display:flex;align-items:center;justify-content:center;width:208px;height:48px;margin:36px auto 0;border:1px solid #c9a35a;border-radius:24px;font-size:15px;font-weight:500;letter-spacing:.02em;color:#f3d891}
-.reply:active{background:#c9a35a;color:#120d05}
-.again{display:block;width:208px;height:44px;margin:4px auto 0;font-size:13px;font-weight:400;opacity:.6}
-@media(max-height:600px){.titel{font-size:19px;line-height:24px}.ende .satz{font-size:16px;line-height:22px}.reply{height:44px;margin-top:16px}.ende .satz::before{margin-bottom:14px}.again{margin-top:0}.ende .von{margin-top:0}}
+.ende .satz{font-size:22px;line-height:32px;font-weight:400;text-wrap:balance;overflow-wrap:anywhere}
+.ende .von{font-size:18px;line-height:28px;font-weight:400;margin-top:8px;color:#d9b567}
+.reply{display:flex;align-items:center;justify-content:center;width:208px;height:56px;margin:40px auto 0;border:1px solid #d9b567;border-radius:28px;font-size:18px;font-weight:500;color:#f3d891}
+.reply:active{background:#d9b567;color:#120d05}
+@media(max-height:600px){.titel{font-size:20px}.ende .satz{font-size:18px;line-height:24px}.ende .von{font-size:16px;line-height:24px;margin-top:4px}.reply{height:48px;margin-top:20px}}
+@media(min-width:700px) and (min-height:700px){.titel,.ende .satz{font-size:26px;line-height:36px}.ende .von{font-size:20px}}
 [hidden]{display:none!important}
