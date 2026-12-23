@@ -3,7 +3,7 @@
 <title>Eine Frage des Blickwinkels</title><meta name="theme-color" content="#0a0908">
 <meta property="og:type" content="website"><meta property="og:title" content="Hier drin steckt jemand."><meta property="og:description" content="Eine Karte zum Drehen. Dauert keine Minute.">
 <meta property="og:url" content="https://david-karte.github.io/blickwinkel.html"><meta property="og:image" content="https://david-karte.github.io/blickwinkel.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="shared.css?v=d0ee4aba"><style>
+<link rel="stylesheet" href="shared.css?v=78098701"><style>
 #hinweis{transition:opacity .25s}#hinweis p{font-size:15px;line-height:24px;opacity:.75}
 #geste{position:relative;width:96px;height:1px;margin:24px auto 0;background:#f2e6c933}
 #geste::after{content:"";position:absolute;top:-4px;left:0;width:9px;height:9px;border-radius:50%;background:#e3bd6a;animation:wisch 1.8s cubic-bezier(.45,0,.3,1) infinite alternate}
@@ -12,7 +12,7 @@
 </style></head><body><canvas id="c" tabindex="0"></canvas>
 <h1 id="kopf" class="mitte titel"></h1><div id="hinweis" class="mitte" aria-live="polite"><p id="wort"></p><div id="geste"></div></div>
 <div id="ende" class="mitte ende" hidden><p id="satz" class="satz"></p><div class="von" id="von"></div><a class="btn reply" id="reply"></a><button class="again" id="nochmal"></button></div>
-<script src="shared.js?v=82911a50"></script><script>
+<script src="shared.js?v=6e067abf"></script><script>
 'use strict';
 const cv=$('#c'),g=cv.getContext('2d');
 const Z1=zeilen(P.name||T('du','Sie','you')),Z2=DE?['FROHES','FEST']:['MERRY','CHRISTMAS'];
@@ -23,7 +23,7 @@ const TX={
 $('#kopf').textContent=TX.kopf;$('#wort').textContent=TX.start;$('#satz').textContent=schlusssatz();$('#von').textContent=(DE?(P.sie?'Ihr ':'Dein '):'Yours, ')+CONFIG.absender;$('#nochmal').textContent=DE?'Nochmal ansehen':'Watch again';antwortLink($('#reply'));
 
 /* Skulptur: Vorderansicht gibt x vor, Seitenansicht gibt z vor. Jede Zeile y paart beide. */
-const A=raster(Z1,COLS,ROWS),B=raster(Z2,COLS,ROWS),S=[];
+const A=raster(Z1,COLS,ROWS),B=raster(Z2,COLS,ROWS,.12),S=[];
 const bildA=A.bild(['#fff3cf','#e3bd6a','#b8893a','#f6dd9c','#c4933f','#8f6526']),bildB=B.bild(['#fffdf4','#f3e2b6','#d9b567','#fff6dc','#e2c077','#b98d42']);
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 for(let r=0;r<ROWS;r++){
@@ -37,8 +37,8 @@ const PAL=[[255,247,220],[226,184,98],[184,137,58],[120,84,36],[240,212,142]],NA
 let W,H,D,s,cy=.5,cyT=.5;
 /* Layout: Schriftblock und Text stehen immer mit festem Abstand auf der Mittelachse */
 function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2.5);cv.width=W*D;cv.height=H*D;const b=breiteVon(W,H);s=b/COLS;document.body.style.setProperty('--b',b+'px');layout()}
-function layout(){const b=s*COLS,luft=H<600?20:40;
- if(phase<3){const r=b*.36+(H<600?8:40);$('#kopf').style.bottom=H/2+r+'px';$('#hinweis').style.top=H/2+r+'px'}
+function layout(){const b=s*COLS,luft=H<600?16:32;
+ if(phase<3){const r=b*.3+(H<600?12:32);$('#kopf').style.bottom=H/2+r+'px';$('#hinweis').style.top=H/2+r+'px'}
  else{const e=$('#ende'),h=ROWS*s*B.anteil,g=h+luft+e.offsetHeight,o=Math.max(H<600?20:32,(H-g)/2);cyT=(o+h/2)/H;e.style.top=o+h+luft+'px'}}
 const RAD=Math.PI/180,START=72;
 let yaw=-START,pit=10,phase=1,side=1,lock=0,flash=0,drag=null,zf=1,moved=false,auto=false,seit=performance.now(),weg=0;

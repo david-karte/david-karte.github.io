@@ -78,34 +78,34 @@ function zeilen(name) {
   return [u];
 }
 /* Text als Raster. Alle Zeilen haben dieselbe Schriftgröße und werden nie verzerrt.
-   Kürzere Zeilen werden gesperrt, höchstens um .42 em, und sitzen auf der Mittelachse. */
-function raster(lines, cols, rows) {
+   Alle Zeilen haben dieselbe Laufweite. gross = Versalhöhe im Verhältnis zur Breite. */
+function raster(lines, cols, rows, gross = .165) {
   const Q = 8, c = document.createElement('canvas'); c.width = cols * Q; c.height = rows * Q;
   const x = c.getContext('2d', { willReadFrequently: true }), E = 200;
-  x.font = '500 200px "Avenir Next","Open Sans","Noto Sans",Roboto,"Helvetica Neue",Arial,sans-serif';
+  x.font = '400 200px "Avenir Next","Open Sans","Noto Sans",Roboto,"Helvetica Neue",Arial,sans-serif';
   const m = lines.map(l => {
     const z = Array.from(l), links = x.measureText(z[0]).actualBoundingBoxLeft, vor = z.map((_, i) => x.measureText(z.slice(0, i).join('')).width);
     return { z, links, vor, roh: links + vor[z.length - 1] + x.measureText(z[z.length - 1]).actualBoundingBoxRight, oben: x.measureText(l).actualBoundingBoxAscent };
   });
-  const breit = Math.max(...m.map(k => k.roh + E * .12 * (k.z.length - 1))), kap = x.measureText('H').actualBoundingBoxAscent, zeile = kap * 1.52;
-  const hoch = kap + zeile * (m.length - 1), f = Math.min(c.width / breit, c.width * .3 / kap, c.height * .8 / hoch);
+  const breit = Math.max(...m.map(k => k.roh + E * .16 * (k.z.length - 1))), kap = x.measureText('H').actualBoundingBoxAscent, zeile = kap * 1.6;
+  const hoch = kap + zeile * (m.length - 1), f = Math.min(c.width / breit, c.width * gross / kap, c.height * .8 / hoch);
   const y0 = (c.height - hoch * f) / 2 + kap * f;
   m.forEach((k, i) => {
-    const n = k.z.length - 1, luft = n ? Math.min(E * .42, (breit - k.roh) / n) : 0, w = (k.roh + luft * n) * f;
+    const n = k.z.length - 1, luft = E * .16, w = (k.roh + luft * n) * f;
     x.setTransform(f, 0, 0, f, (c.width - w) / 2 + k.links * f, y0 + i * zeile * f);
     k.z.forEach((b, j) => x.fillText(b, k.vor[j] + luft * j, 0));
   });
   const d = x.getImageData(0, 0, c.width, c.height).data, out = new Uint8Array(cols * rows);
   for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
     let a = 0; for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) a += d[((r * Q + j) * c.width + q * Q + i) * 4 + 3];
-    out[r * cols + q] = a / (Q * Q) > 75 ? 1 : 0;
+    out[r * cols + q] = a / (Q * Q) > 70 ? 1 : 0;
   }
   out.anteil = hoch * f / c.height; /* sichtbare Höhe ohne Leerraum */
   out.ueber = Math.max(0, m[0].oben - kap * 1.04) * f / c.height; /* Platz für Umlautpunkte */
   out.bild = farbe => { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-in'; const v = x.createLinearGradient(0, 0, c.width * .25, c.height); farbe.forEach((f, i) => v.addColorStop(i / (farbe.length - 1), f)); x.fillStyle = v; x.fillRect(0, 0, c.width, c.height); return c; };
   return out;
 }
-const rasterBreite = ls => clamp(Math.max(...ls.map(l => Array.from(l).length)) * 15, 132, 180);
+const rasterBreite = ls => clamp(Math.max(...ls.map(l => Array.from(l).length)) * 15, 168, 190);
 
 function antwortLink(el) {
   const txt = encodeURIComponent(DE ? 'Deine Karte ist angekommen. ' : 'Your card made it here. ');
