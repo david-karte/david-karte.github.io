@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Frohes Fest, {{VORNAME}}!</title><meta name="theme-color" content="#b3123c">
+<meta property="og:type" content="website"><meta property="og:title" content="Merry Xmas, {{FIRST_NAME}}!"><meta property="og:description" content="With a very personal touch.">
+<meta property="og:url" content="https://david-karte.github.io/hello.html"><meta property="og:image" content="https://david-karte.github.io/hello.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="shared.css"><style>
+body{background:radial-gradient(90% 55% at 50% 45%,#231a0e 0,#0f0c08 55%,#070605 100%);color:#f2e6c9}
+#fehler{position:absolute;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom) + 9vh);transform:translateX(-50%);width:min(320px,86vw);background:#ece9d8;color:#111;border:2px solid;border-color:#fff #555 #555 #fff;font:15px/1.35 Tahoma,Verdana,sans-serif;text-align:left}
+#fehler b{display:block;background:#0a3a9c;color:#fff;padding:5px 9px;font-size:14px}#fehler span{display:block;padding:12px 10px 10px}
+#fehler i{display:block;margin:0 auto 12px;width:130px;min-height:36px;line-height:32px;text-align:center;font-style:normal;background:#dfdccb;border:2px solid;border-color:#fff #555 #555 #fff}
+#text{position:absolute;z-index:2;left:24px;right:24px;top:calc(env(safe-area-inset-top) + 10vh);pointer-events:none;font-size:clamp(25px,7.2vw,38px);line-height:1.17;font-weight:500;letter-spacing:0;transition:opacity .35s;opacity:0;text-wrap:balance}
+#ende{position:absolute;z-index:3;left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom) + 24px);opacity:0;transform:translateY(20px);transition:.7s cubic-bezier(.2,.8,.2,1)}
+#ende.da{opacity:1;transform:none}#satz{font-size:clamp(19px,5.3vw,25px);line-height:1.35;overflow-wrap:anywhere;text-wrap:pretty}#von{margin:8px 0 20px;font-size:17px}.reply{background:linear-gradient(105deg,#b8893a,#f3d891 45%,#c4933f);color:#120d05;border-radius:2px}
+#ton{color:#fff;opacity:1}.hell #ton{color:#f2e6c9;opacity:.75}
+@media(min-width:800px){#text,#ende{left:calc(50vw - 330px);right:auto;width:660px}}
+@media(max-height:600px){#text{top:14px;font-size:22px;right:90px}#fehler{bottom:12px}#satz{font-size:17px}#von{margin:4px 0 10px}}
+</style></head><body><canvas id="c"></canvas><button id="fehler"><b></b><span></span><i>OK</i></button>
+<h1 id="text" aria-live="polite"></h1><div id="ende" hidden><p id="satz"></p><div id="von"></div><a class="btn reply" id="reply"></a> <button class="again" id="nochmal"></button></div>
+<script src="shared.js"></script><script>
+'use strict';
+const cv=$('#c'),g=cv.getContext('2d');let W,H,D,K,phase=0,n=0,shake=0,tiles=[],los=0,tCrash=0,letzte=0;
+const falsch=['Gerlinde','Horst'].find(x=>x.toLowerCase()!==P.name.toLowerCase());
+const FELD=['{{VORNAME}}',DE?'Kunde/Kundin':'Valued Customer',falsch];
+const FT=DE?['Feld „VORNAME“ wurde nicht gefunden. Jetzt reparieren?','Fast. Noch persönlicher?','Wer ist '+falsch+'? Egal. Endgültig reparieren?']:['Field “FIRST_NAME” not found. Repair now?','Close. Make it more personal?','Who is '+falsch+'? Never mind. Repair for good?'];
+if(!DE)FELD[0]='{{FIRST_NAME}}';document.title=DE?'Frohes Fest, {{VORNAME}}!':'Merry Xmas, {{FIRST_NAME}}!';
+$('#fehler b').textContent=DE?'Serienbrief':'Mail merge';
+$('#satz').textContent=P.satz||T('Du bekommst keine Karte von der Stange. Frohe Weihnachten!','Sie bekommen keine Karte von der Stange. Frohe Weihnachten!','You were never going to get the off-the-shelf one. Merry Christmas!');
+$('#von').textContent=(DE?(P.sie?'Ihr ':'Dein '):'Yours, ')+CONFIG.absender;$('#nochmal').textContent=DE?'Nochmal':'Again';$('#nochmal').onclick=()=>location.reload();antwortLink($('#reply'));
+function text(t){const e=$('#text');e.style.opacity=0;setTimeout(()=>{e.textContent=t;e.style.opacity=1},300)}
+/* Die Kitschkarte: komplett selbst gezeichnet, mit voller Absicht so. */
+function kitsch(){
+ K=document.createElement('canvas');K.width=W*D;K.height=H*D;const x=K.getContext('2d');x.scale(D,D);
+ let r=x.createLinearGradient(0,0,W,H);['#e4002b','#ff2f92','#8a1fb8','#0b8f3c','#e4002b'].forEach((c,i)=>r.addColorStop(i/4,c));x.fillStyle=r;x.fillRect(0,0,W,H);
+ x.save();x.translate(W/2,H*.4);for(let i=0;i<24;i++){x.rotate(Math.PI/12);x.fillStyle='rgba(255,240,90,.17)';x.beginPath();x.moveTo(0,0);x.lineTo(-50,-H);x.lineTo(50,-H);x.fill()}x.restore();
+ const b=16;for(let p=-b;p<2*(W+H);p+=b*1.5){x.fillStyle='#fff';}
+ x.save();x.lineWidth=b;x.strokeStyle='#fff';x.strokeRect(b/2,b/2,W-b,H-b);x.setLineDash([18,18]);x.strokeStyle='#e4002b';x.strokeRect(b/2,b/2,W-b,H-b);x.restore();
+ const U=Math.min(W,480),tx=W/2,ty=H*.44,th=Math.min(H*.3,U*.62);
+ for(let i=0;i<4;i++){const w=U*(.17+i*.085),y=ty+i*th*.2;const q=x.createLinearGradient(tx-w,0,tx+w,0);q.addColorStop(0,'#0c5');q.addColorStop(.5,'#7dff6a');q.addColorStop(1,'#063');x.fillStyle=q;x.beginPath();x.moveTo(tx,y);x.lineTo(tx-w,y+th*.36);x.lineTo(tx+w,y+th*.36);x.fill()}
+ x.fillStyle='#8b4a16';x.fillRect(tx-U*.04,ty+th*.95,U*.08,th*.12);
+ const kug=(a,y,R,c)=>{const q=x.createRadialGradient(a-R*.35,y-R*.35,R*.05,a,y,R);q.addColorStop(0,'#fff');q.addColorStop(.3,c);q.addColorStop(1,'#300');x.fillStyle=q;x.beginPath();x.arc(a,y,R,0,7);x.fill()};
+ [[-.08,.28],[.09,.4],[-.17,.55],[.02,.62],[.2,.72],[-.26,.85],[.08,.86]].forEach((p,i)=>kug(tx+p[0]*U,ty+p[1]*th,U*.032,['#ff2020','#ffd400','#2b7bff','#ff35c0'][i%4]));
+ const stern=(a,y,R,c)=>{x.fillStyle=c;x.beginPath();for(let i=0;i<10;i++){const q=i*Math.PI/5-Math.PI/2,k=i%2?R*.42:R;x.lineTo(a+Math.cos(q)*k,y+Math.sin(q)*k)}x.fill()};
+ x.shadowColor='#ff0';x.shadowBlur=22;stern(tx,ty,U*.07,'#ffe600');x.shadowBlur=8;
+ for(let i=0;i<16;i++)stern(b*2+((i*97)%100)/100*(W-b*4),b*2+((i*61)%100)/100*(H-b*4),4+i%4*3,'rgba(255,248,150,.9)');x.shadowBlur=0;
+ kug(W*.15,H*.11,U*.075,'#ffd400');kug(W*.86,H*.4,U*.065,'#2b7bff');
+ const wa=(t,y,max,big)=>{x.save();x.textAlign='center';let f=big;const F=()=>x.font=`italic 900 ${f}px "Comic Sans MS","Chalkboard SE","Marker Felt",cursive,sans-serif`;F();while(x.measureText(t).width>max&&f>14){f--;F()}
+  x.translate(tx,y);x.rotate(-.05);for(let i=7;i>0;i--){x.fillStyle=i>5?'#4a0030':'#b0006a';x.fillText(t,i*.8,i*.8)}const q=x.createLinearGradient(0,-f,0,f*.2);q.addColorStop(0,'#fffbd0');q.addColorStop(.5,'#ffc800');q.addColorStop(.55,'#ff7a00');q.addColorStop(1,'#fff27a');x.lineWidth=5;x.strokeStyle='#fff';x.lineJoin='round';x.strokeText(t,0,0);x.fillStyle=q;x.fillText(t,0,0);x.restore()};
+ wa(DE?'Frohes Fest,':'Merry Xmas,',H*.22,W*.8,56);wa(FELD[Math.min(n,2)]+'!',H*.33,W*.84,54);
+}
+function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2.5);cv.width=W*D;cv.height=H*D;if(phase===0)kitsch();else if(tiles.length)zielen()}
+const Z=zeilen(P.name||T('du','Sie','you')),C=Math.round(rasterBreite(Z)*.72),R=Math.round(C*.56),M=raster(Z,C,R),MB=M.bild(['#fff3cf','#e3bd6a','#b8893a','#f6dd9c','#c4933f','#8f6526']);let KG,glanz=0;
+/* Vergoldete Fassung der Kitschkarte: die Scherben werden im Flug zu Gold */
+function vergolden(){KG=document.createElement('canvas');KG.width=K.width;KG.height=K.height;const x=KG.getContext('2d');x.drawImage(K,0,0);x.globalCompositeOperation='color';x.fillStyle='#c9973f';x.fillRect(0,0,KG.width,KG.height);x.globalCompositeOperation='soft-light';x.fillStyle='#ffe9b0';x.fillRect(0,0,KG.width,KG.height)}
+function zielen(){const s=Math.min(W*.86,H*.75,620)/C,x0=(W-s*C)/2,y0=H*(H<600?.36:.44)-s*R/2;let i=0;for(let r=0;r<R;r++)for(let q=0;q<C;q++)if(M[r*C+q]){const t=tiles[i++];if(t){t.tx=x0+(q+.5)*s;t.ty=y0+(r+.5)*s;t.ts=s*1.06}}}
+size();addEventListener('resize',size);
+const lab=()=>{$('#fehler span').textContent=FT[n]};lab();
+$('#fehler').onclick=()=>{if(phase)return;n++;shake=1;buzz(30);
+ if(n<3){Ton.note(330,.16,.2,'square');Ton.note(247,.3,.2,'square',.14);kitsch();lab()}
+ else{phase=1;$('#fehler').hidden=true;Ton.noise(.7,.9,700);[0,.12,.22,.4,.55,.7].forEach((t,i)=>Ton.note(900+i*170,.25,.08,'triangle',t));buzz([60,30,90]);brechen()}};
+cv.onclick=()=>{if(!phase)$('#fehler').click()};
+function brechen(){
+ vergolden();
+ const cnt=M.reduce((a,b)=>a+b,0),ts=Math.sqrt(W*H/Math.min(cnt,1500)),cx=Math.ceil(W/ts),cyy=Math.ceil(H/ts),N=Math.max(cnt,cx*cyy),heap=new Float32Array(Math.ceil(W/10)+2);
+ for(let i=0;i<N;i++){const k=i%(cx*cyy),q=k%cx,r=k/cx|0;tiles.push({sx:q*ts,sy:r*ts,x:(q+.5)*ts,y:(r+.5)*ts,s:ts,b:ts,a:0,vx:(Math.random()-.5)*3,vy:-Math.random()*4,va:(Math.random()-.5)*.25,d:(1-r/cyy)*20+Math.random()*16,m:0})}
+ /* Haufen: von unten nach oben einsortieren */
+ [...tiles].sort((a,b)=>b.y-a.y).forEach(t=>{const h=clamp(t.x/10|0,0,heap.length-1);t.boden=H-ts*.4-heap[h]*(.75+Math.random()*.3);for(let j=-1;j<2;j++)if(heap[h+j]!==undefined)heap[h+j]+=ts*ts*(H*.24)/(ts*ts*N/(W/30)) });
+ for(let i=tiles.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[tiles[i],tiles[j]]=[tiles[j],tiles[i]]}
+ tiles.forEach((t,i)=>t.ok=i<cnt);los=cnt;zielen();tCrash=performance.now();
+ setTimeout(()=>{document.body.classList.add('hell');text(DE?'Hm. Repariert würde ich das nicht nennen.':'Hm. I wouldn’t call that repaired.')},900);
+ setTimeout(()=>{phase=2;letzte=performance.now();text(T('Wisch mal durch die Trümmer.','Wischen Sie mal durch die Trümmer.','Swipe through the wreckage.'))},3300);
+}
+let px=null,cntN=0;
+function wisch(x,y){if(phase!==2)return;letzte=performance.now();let c=0;for(const t of tiles){if(t.m||Math.hypot(t.x-x,t.y-y)>Math.max(46,W*.07))continue;hoch(t);c++}if(c&&cntN++%3===0)Ton.note([392,440,523.3,587.3,659.3,784][Math.random()*6|0],.5,.1,'triangle')}
+function hoch(t){t.m=t.ok?1:2;t.vx=(Math.random()-.5)*14;t.vy=-6-Math.random()*9}
+cv.onpointerdown=e=>{px=[e.clientX,e.clientY];wisch(...px)};cv.onpointermove=e=>{if(!px)return;const a=px,b=[e.clientX,e.clientY],k=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/25)||1;for(let i=1;i<=k;i++)wisch(a[0]+(b[0]-a[0])*i/k,a[1]+(b[1]-a[1])*i/k);px=b};cv.onpointerup=cv.onpointercancel=()=>{px=null};
+function fertig(){phase=4;Ton.akkord([261.6,329.6,392,523.3,659.3],.08,2.4);buzz([18,40,30]);text(T('Dachtest du wirklich, ich schicke dir so was?','Dachten Sie wirklich, ich schicke Ihnen so was?','Did you really think I’d send you that?'));
+ setTimeout(()=>{const e=$('#ende');e.hidden=false;oben=true;if(H<600)$('#text').hidden=true;requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('da')))},1900)}
+let oben=false,mitte=innerHeight<600?.36:.44;
+function frame(now){
+ g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
+ if(phase===0){shake*=.88;const a=RUHIG?0:shake*Math.sin(now*.07)*9;g.save();g.translate(a,0);g.drawImage(K,0,0,W,H);
+  if(!RUHIG)for(let i=0;i<46;i++){const q=Math.sin(now*.003+i*2.1);if(q<.3)continue;const x=((i*137.5)%W),y=((i*91.7)%H),r=q*5;g.fillStyle=i%3?'#fff':'#fff27a';g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r*.2,y-r*.2);g.lineTo(x+r,y);g.lineTo(x+r*.2,y+r*.2);g.lineTo(x,y+r);g.lineTo(x-r*.2,y+r*.2);g.lineTo(x-r,y);g.lineTo(x-r*.2,y-r*.2);g.fill()}
+  g.restore()}
+ else{let da=0,frei=0;const f=(now-tCrash)/16.7;
+  for(const t of tiles){
+   if(t.m===0){if(f>t.d&&!t.liegt){t.vy+=.75;t.x+=t.vx;t.y+=t.vy;t.a+=t.va;if(t.y>t.boden){t.y=t.boden;if(t.vy>5){t.vy*=-.22;t.va*=.5}else t.liegt=1}}if(t.ok)frei++}
+   else if(t.m===1){t.vx+=(t.tx-t.x)*.012;t.vy+=(t.ty-t.y)*.012;t.vx*=.86;t.vy*=.86;t.x+=t.vx;t.y+=t.vy;t.a*=.94;t.b+=(t.ts-t.b)*.07;t.g=Math.min(1,(t.g||0)+.022);if(Math.hypot(t.tx-t.x,t.ty-t.y)<1.5&&Math.abs(t.b-t.ts)<1){da++;if(phase===4){t.x=t.tx;t.y=t.ty}}}
+   else{t.vy+=.5;t.x+=t.vx;t.y+=t.vy;t.b*=.97}
+   if(t.b<1||t.y>H+60)continue;const c=Math.cos(t.a),s=Math.sin(t.a);g.setTransform(D*c,D*s,-D*s,D*c,t.x*D,t.y*D);
+   const qw=Math.max(1,Math.min(t.s*D,K.width-t.sx*D)),qh=Math.max(1,Math.min(t.s*D,K.height-t.sy*D));
+   if(!(t.g>=1))g.drawImage(K,t.sx*D,t.sy*D,qw,qh,-t.b/2,-t.b/2,t.b,t.b);
+   if(t.g){g.globalAlpha=t.g;g.drawImage(KG,t.sx*D,t.sy*D,qw,qh,-t.b/2,-t.b/2,t.b,t.b);g.globalAlpha=1}}
+  if(phase===4){glanz=Math.min(1,glanz+.018);const s=Math.min(W*.86,H*.75,620)/C,iw=s*C,ih=s*R,x0=(W-iw)/2,y0=H*(mitte+=((H<600?(oben?.2:.36):.44)-mitte)*.08)-ih/2,a=smooth(0,1,glanz);g.setTransform(D,0,0,D,0,0);g.globalCompositeOperation='destination-in';g.fillStyle=`rgba(0,0,0,${1-a})`;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=a;g.drawImage(MB,x0,y0,iw,ih);g.globalAlpha=1}
+  if(phase===2&&(frei<los*.45||now-letzte>9000)){phase=3;let i=0;for(const t of tiles)if(!t.m)setTimeout(()=>hoch(t),(i++)*600/tiles.length)}
+  if(phase===3&&frei===0&&da>los*.96)fertig()}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);window.__t={get:()=>({phase,n,tiles:tiles.length,los})};
+</script></body></html>
