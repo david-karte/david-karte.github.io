@@ -58,7 +58,10 @@ const Ton = (() => {
     s.connect(f); f.connect(g); g.connect(out); s.start(ac.currentTime + at);
   };
   const b = document.createElement('button'); b.id = 'ton';
-  const lab = () => { b.textContent = DE ? (an ? 'Ton an' : 'Ton aus') : (an ? 'Sound on' : 'Sound off'); b.setAttribute('aria-pressed', an); };
+  const lab = () => {
+    b.setAttribute('aria-label', DE ? 'Ton' : 'Sound'); b.setAttribute('aria-pressed', an);
+    b.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5v5h3l4 3.5V4L6 7.5z"/>' + (an ? '<path d="M13 7.5q1.6 2.5 0 5M15.5 5.5q3 4.5 0 9"/>' : '<path d="M13.5 8l4 4M17.5 8l-4 4"/>') + '</svg>';
+  };
   b.onclick = e => { e.stopPropagation(); an = !an; lab(); }; lab();
   document.addEventListener('DOMContentLoaded', () => document.body.append(b));
   return { note, noise, akkord: (fs, step = .07, dur = 1.8, vol = .13) => fs.forEach((f, i) => { note(f, dur, vol, 'triangle', i * step); note(f * 2, dur * .6, vol * .3, 'sine', i * step); }) };
@@ -74,35 +77,35 @@ function zeilen(name) {
   }
   return [u];
 }
-/* Text als Raster. Jede Zeile füllt die Breite, kurze Namen werden nicht verzerrt breit. */
+/* Text als Raster. Alle Zeilen haben dieselbe Schriftgröße und werden nie verzerrt.
+   Kürzere Zeilen werden gesperrt, höchstens um .42 em, und sitzen auf der Mittelachse. */
 function raster(lines, cols, rows) {
   const Q = 8, c = document.createElement('canvas'); c.width = cols * Q; c.height = rows * Q;
-  const x = c.getContext('2d', { willReadFrequently: true }), gap = 5 * Q;
+  const x = c.getContext('2d', { willReadFrequently: true }), E = 200;
   x.font = '500 200px "Avenir Next","Open Sans","Noto Sans",Roboto,"Helvetica Neue",Arial,sans-serif';
-  /* Buchstaben einzeln setzen, mit etwas Luft dazwischen wie im Logo */
   const m = lines.map(l => {
-    const z = Array.from(l), t = x.measureText(l), luft = 200 * (z.length > 7 ? .08 : .13), pos = []; let q = 0;
-    z.forEach((c, i) => { pos.push(q); q = x.measureText(z.slice(0, i + 1).join('')).width + luft * (i + 1); });
-    const L = x.measureText(z[0]).actualBoundingBoxLeft, A = t.actualBoundingBoxAscent;
-    return { z, pos, L, A, w: L + pos[pos.length - 1] + x.measureText(z[z.length - 1]).actualBoundingBoxRight || 1, h: A + t.actualBoundingBoxDescent || 1 };
+    const z = Array.from(l), links = x.measureText(z[0]).actualBoundingBoxLeft, vor = z.map((_, i) => x.measureText(z.slice(0, i).join('')).width);
+    return { z, links, vor, roh: links + vor[z.length - 1] + x.measureText(z[z.length - 1]).actualBoundingBoxRight, oben: x.measureText(l).actualBoundingBoxAscent };
   });
-  const raw = m.map(k => clamp(k.h / k.w, .12, .7)), sum = raw.reduce((a, b) => a + b, 0), H = c.height - gap * (lines.length - 1);
-  /* Höchstens 1,45-fach gestreckt, damit die Schrift klar bleibt */
-  const hs = m.map((k, i) => Math.min(H * raw[i] / sum, k.h * c.width / k.w * 1.45));
-  let y = (H - hs.reduce((a, b) => a + b, 0)) / 2;
+  const breit = Math.max(...m.map(k => k.roh + E * .12 * (k.z.length - 1))), kap = x.measureText('H').actualBoundingBoxAscent, zeile = kap * 1.52;
+  const hoch = kap + zeile * (m.length - 1), f = Math.min(c.width / breit, c.width * .3 / kap, c.height * .8 / hoch);
+  const y0 = (c.height - hoch * f) / 2 + kap * f;
   m.forEach((k, i) => {
-    const h = hs[i], sy = h / k.h, sx = Math.min(c.width / k.w, sy * 1.15), w = k.w * sx;
-    x.setTransform(sx, 0, 0, sy, (c.width - w) / 2 + k.L * sx, y + k.A * sy); k.z.forEach((b, j) => x.fillText(b, k.pos[j], 0)); y += h + gap;
+    const n = k.z.length - 1, luft = n ? Math.min(E * .42, (breit - k.roh) / n) : 0, w = (k.roh + luft * n) * f;
+    x.setTransform(f, 0, 0, f, (c.width - w) / 2 + k.links * f, y0 + i * zeile * f);
+    k.z.forEach((b, j) => x.fillText(b, k.vor[j] + luft * j, 0));
   });
   const d = x.getImageData(0, 0, c.width, c.height).data, out = new Uint8Array(cols * rows);
   for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
     let a = 0; for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) a += d[((r * Q + j) * c.width + q * Q + i) * 4 + 3];
-    out[r * cols + q] = a / (Q * Q) > 100 ? 1 : 0;
+    out[r * cols + q] = a / (Q * Q) > 75 ? 1 : 0;
   }
+  out.anteil = hoch * f / c.height; /* sichtbare Höhe ohne Leerraum */
+  out.ueber = Math.max(0, m[0].oben - kap * 1.04) * f / c.height; /* Platz für Umlautpunkte */
   out.bild = farbe => { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-in'; const v = x.createLinearGradient(0, 0, c.width * .25, c.height); farbe.forEach((f, i) => v.addColorStop(i / (farbe.length - 1), f)); x.fillStyle = v; x.fillRect(0, 0, c.width, c.height); return c; };
   return out;
 }
-const rasterBreite = ls => clamp(Math.max(...ls.map(l => Array.from(l).length)) * 12, 104, 140);
+const rasterBreite = ls => clamp(Math.max(...ls.map(l => Array.from(l).length)) * 15, 132, 180);
 
 function antwortLink(el) {
   const txt = encodeURIComponent(DE ? 'Deine Karte ist angekommen. ' : 'Your card made it here. ');
@@ -115,3 +118,6 @@ const schlusssatz = () => P.satz || T(
   'Von allen Seiten betrachtet: schön, dass es dich gibt.',
   'Von allen Seiten betrachtet: schön, dass wir uns kennen.',
   P.sie ? 'Looked at from every angle: I’m glad we know each other.' : 'I checked from every angle. Still very glad you exist.');
+
+/* Gemeinsames Layout beider Karten: eine Mittelachse, eine Breite, Abstände im 8er-Raster */
+const breiteVon = (W, H) => Math.min(W - 64, H * .72, 440);
